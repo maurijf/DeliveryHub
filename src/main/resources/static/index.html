@@ -1,43 +1,73 @@
-<!DOCTYPE html>
-    <html lang="es">
-    <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Un administrador de deliveries">
-    <meta name="author" content="Mauri Fiouhetti">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css">
-    <link rel="stylesheet" href="css/style.css">
-    <script type="importmap">
-        {"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"}}
-    </script>
-    <script type="module" src="js/app.js"></script>
-    <title>Delivery Hub by Mauricio Fiouhetti</title>
-    </head>
-
-    <body>
-    <div id="map"></div>
-
-    <form id="orderForm">
-        <label for="description">Descripción:</label>
-        <textarea id="description" required></textarea>
-
-        <label for="customerPhone">Teléfono:</label>
-        <input type="tel" id="customerPhone">
-
-        <label for="deliveryInstructions">Instrucciones:</label>
-        <textarea id="deliveryInstructions"></textarea>
-
-        <label for="latitude">Latitud:</label>
-        <input type="text" id="latitude" readonly>
-
-        <label for="longitude">Longitud:</label>
-        <input type="text" id="longitude" readonly>
-
-        <button type="submit" id="createOrder">Crear Pedido</button>
-    </form>
-
-    <h2>Pedidos Disponibles:</h2>
-    <div id="ordersList"></div>
-    </body>
-    </html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10293b">
+<title>DeliveryHub · Despacho</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="brand" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#46e1bc"/><path d="M10 12h14a5 5 0 0 1 0 10h-9a4 4 0 0 0 0 8h13" stroke="#10293b" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="11" cy="12" r="4" fill="#10293b"/><circle cx="29" cy="30" r="4" fill="#10293b"/></symbol></svg>
+<header>
+<div class="brand"><svg width="35" height="35"><use href="#brand"/></svg>DeliveryHub</div>
+<span id="company"></span><span id="mode">Demo · Solo datos ficticios</span>
+<button id="logout" class="light" hidden>Salir</button>
+</header>
+<main>
+<section id="mapPanel" aria-label="Mapa de pedidos">
+<div id="map"></div>
+<div class="legend"><b class="from">A</b> Retiro <b>B</b> Destino</div>
+<div id="mapNote" hidden></div>
+</section>
+<aside>
+<section id="welcome">
+<div class="eyebrow">DEMO INTERACTIVA · BUENOS AIRES</div>
+<h1>Tu reparto, <br>en un solo mapa.</h1>
+<p>Asigná pedidos, seguí las entregas y consultá la actividad de tu equipo.</p>
+<form id="login">
+<label>Usuario<input name="username" required autocomplete="username" autocapitalize="none" maxlength="32"></label>
+<label>Contraseña<input name="password" type="password" required autocomplete="current-password" maxlength="100"></label>
+<button>Ingresar</button>
+</form>
+<div class="divider">Probar con una cuenta de ejemplo</div>
+<div class="samples">
+<button data-login="sofia">Sofía López<small>Administración · Distrito Sur</small></button>
+<button data-login="lucas">Lucas Ruiz<small>Reparto · Distrito Sur</small></button>
+<button data-login="ana">Ana Díaz<small>Reparto · Distrito Sur</small></button>
+<button data-login="norte">Martín Paz<small>Administración · Norte</small></button>
+</div>
+<p class="hint">Usá solo información ficticia. Las cuentas de ejemplo son compartidas.</p>
+</section>
+<section id="workspace" hidden>
+<div class="row"><div><div id="role" class="eyebrow"></div><h2 id="name"></h2></div><button id="refresh" class="secondary">Actualizar</button></div>
+<div id="toolbar" class="row"><button id="newOrder">＋ Nuevo pedido</button><button id="newDriver" class="secondary">Crear repartidor</button></div>
+<nav id="tabs" aria-label="Filtrar pedidos"></nav>
+<div id="ordersList"></div>
+</section>
+<section id="editor" hidden>
+<div class="row"><h2>Nuevo pedido</h2><button id="closeEditor" class="secondary">Volver</button></div>
+<p>Elegí un punto y tocá el mapa para ubicarlo. Podés ajustar ambos antes de guardar.</p>
+<div id="points"><button id="pickup" class="secondary"></button><button id="destination" class="secondary"></button></div>
+<form id="orderForm">
+<label>Descripción del pedido<textarea name="description" id="description" maxlength="140" placeholder="Ej. Dos cajas de empanadas" required></textarea></label>
+<label>Teléfono del cliente<input name="phone" type="tel" id="customerPhone" maxlength="24"></label>
+<label>Indicaciones de entrega<textarea name="instructions" id="deliveryInstructions" maxlength="260" placeholder="Ej. Portón verde junto a la plaza"></textarea></label>
+<button id="createOrder">Crear pedido</button>
+</form>
+</section>
+</aside>
+</main>
+<dialog id="driverDialog"><div class="row"><h2>Crear repartidor</h2><button id="closeDriver" class="secondary">Cerrar</button></div>
+<form id="driverForm">
+<label>Nombre y apellido<input name="name" required maxlength="60"></label>
+<label>Usuario único<input name="username" pattern="[a-zA-Z0-9_.\-]{3,32}" required autocomplete="off" placeholder="3 a 32 caracteres"></label>
+<label>Contraseña de prueba<input name="password" type="password" required minlength="8" maxlength="100" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label>
+<small>Usá una contraseña ficticia exclusiva para esta demo.</small>
+<button>Guardar repartidor</button><span id="driverError" role="alert"></span>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
