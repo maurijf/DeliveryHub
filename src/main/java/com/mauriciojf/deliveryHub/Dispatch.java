@@ -62,8 +62,8 @@ final class Dispatch {
                 Job j=new Job(); j.company=company; j.id=s.orders.size()+1;
                 j.description=(company.equals(a)?List.of("Dos pizzas grandes","Caja de medialunas"):List.of("Carpeta firmada","Paquete frágil")).get(i);
                 j.phone=""; j.instructions=i==0?"Tocar el timbre de planta baja":"Entregar en recepción";
-                j.pickup=new Point(-34.6037,-58.3816);
-                j.destination=i==0?new Point(-34.5964,-58.393):new Point(-34.6115,-58.372);
+                j.pickup=new Point(-32.8895,-68.8458);
+                j.destination=i==0?new Point(-32.884,-68.852):new Point(-32.893,-68.839);
                 j.createdAt=Instant.now().toString();s.orders.add(j);
                 s.history.get(company).add(new Event(j.id,"Demo","CREATED","",j.createdAt,0));
             }

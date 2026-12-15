@@ -18,9 +18,9 @@ En Linux o macOS: `sh mvnw spring-boot:run`. Abrir **http://localhost:8080/**. S
 
 ## Recorrido funcional
 
-1. Seleccioná **Sofía López**. Creá un pedido, elegí un destino en el mapa y escribí una descripción. El retiro inicial se ubica en el Obelisco de Buenos Aires. Tocá **A · Retiro** para cambiarlo. Podés incluir un teléfono y referencias como el color de la puerta.
+1. Seleccioná **Sofía López**. Creá un pedido, elegí un destino en el mapa y escribí una descripción. El retiro inicial se ubica en el centro de Mendoza, Argentina. Tocá **A · Retiro** para cambiarlo. Podés incluir un teléfono y referencias como el color de la puerta.
 2. En otra ventana privada o dispositivo, entrá como **Lucas Ruiz**. Elegí **Ver ubicación** para identificar retiro y destino y **Aceptar pedido** para asignártelo.
-3. En **Mis pedidos**, abrí la navegación al retiro. Después de **Confirmar retiro**, la navegación apunta al destino. Google Maps resuelve la ruta desde la ubicación que el conductor autorice. No hay rastreo continuo.
+3. En **Mis pedidos**, abrí la navegación al retiro. Después de **Confirmar retiro**, la navegación apunta al destino. Google Maps resuelve la ruta desde la ubicación que el conductor autorice. Al iniciar sesión se solicita permiso al navegador para centrar el mapa en tu posición. El punto azul se actualiza con **Mi ubicación**. Requiere HTTPS o localhost. La aplicación no guarda la posición del dispositivo ni la asigna al pedido. Sin permiso, podés usar el mapa manualmente. No hay rastreo continuo.
 4. Marcá la entrega o registrá un problema. Una interrupción mantiene la custodia hasta que administración confirme la devolución. Antes del retiro es posible liberar el pedido.
 5. Como Sofía, abrí **Actividad**. Cada aceptación registra cuántos pedidos simultáneos tenía el repartidor en ese momento. La vista se actualiza cada 15 segundos mientras está visible. También hay actualización manual.
 6. Probá la misma orden con **Ana Díaz** para verificar la asignación exclusiva. **Martín Paz** administra otro negocio y no tiene acceso a los pedidos del primero.

@@ -1,7 +1,7 @@
 import {LeafletMap, TileLayer, Marker, DivIcon} from '../vendor/leaflet.js';
 
 const $ = id => document.getElementById(id);
-const center = {lat:-34.6037, lng:-58.3816};
+const center = {lat:-32.8895, lng:-68.8458};
 const map = new LeafletMap('map').setView(center,14);
 new TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -17,6 +17,46 @@ let token = sessionStorage.getItem(sessionKey)||'';
 let user=null, filter='open', pending=false, toastTimer, selected=null;
 let points, placing, snapshot;
 const markers=[];
+let positionMarker=null, locationRequest=0;
+function locate(){
+    const button=$('locate');
+    if(!window.isSecureContext || !navigator.geolocation){
+        notice('Ubicación no disponible. Usá HTTPS o elegí el punto en el mapa.');
+        return;
+    }
+    const requestId=++locationRequest;
+    const editorWasOpen=!$('editor').hidden;
+    const previousSelection=selected;
+    const previousView=map.getCenter();
+    button.disabled=true;
+    button.textContent='Buscando…';
+    function finish(){
+        if(requestId!==locationRequest)return false;
+        button.disabled=false;
+        button.textContent='◎ Mi ubicación';
+        return true;
+    }
+    function unavailable(error){
+        if(!finish())return;
+        notice(error.code===1?'Permiso denegado. Podés elegir el punto en el mapa.':
+            'No pudimos obtener tu ubicación. Reintentá o elegí el punto en el mapa.');
+    }
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+        if(!finish())return;
+        const here={lat:coords.latitude,lng:coords.longitude};
+        if(positionMarker)positionMarker.setLatLng(here);
+        else{
+            const icon=new DivIcon({className:'my-position',html:'',iconSize:[18,18],iconAnchor:[9,9]});
+            positionMarker=new Marker(here,{icon,interactive:false,keyboard:false,title:'Mi ubicación'}).addTo(map);
+        }
+        // A late GPS fix must not disrupt a destination or a map the user moved.
+        if(editorWasOpen===$('editor').hidden || selected!==previousSelection || !map.getCenter().equals(previousView))return;
+        map.setView(here,15);
+        if(matchMedia('(max-width:800px)').matches)window.scrollTo({top:0,behavior:'smooth'});
+        notice('Tu ubicación · Precisión aproximada de '+Math.round(coords.accuracy)+' m');
+    },unavailable,{enableHighAccuracy:true,timeout:10000,maximumAge:15000});
+}
+$('locate').onclick=locate;
 function notice(message){
     clearTimeout(toastTimer);
     $('toast').textContent=message;
@@ -63,7 +103,10 @@ function overview(jobs,refit){
     clearMap();selected=null;
     const active=jobs.filter(j=>!closed(j));
     active.forEach(j=>pin(j.destination,j.id,'destination',()=>showOrder(j,false)));
-    if(refit)fit(active.map(j=>j.destination));
+    if(refit){
+        const nearby=active.map(j=>j.destination).filter(p=>Math.abs(p.lat-center.lat)<0.3 && Math.abs(p.lng-center.lng)<0.3);
+        fit(nearby);
+    }
 }
 function selectPoint(key){
     placing=key;
@@ -112,6 +155,9 @@ async function request(action,fields){
     return res.json();
 }
 function reset(){
+    locationRequest++;
+    positionMarker?.remove();positionMarker=null;
+    $('locate').hidden=true;$('locate').disabled=false;$('locate').textContent='◎ Mi ubicación';
     snapshot=null;token='';user=null;selected=null;sessionStorage.removeItem(sessionKey);
     $('driverDialog').close();$('workspace').hidden=true;$('editor').hidden=true;
     $('welcome').hidden=false;$('company').textContent='';$('logout').hidden=true;
@@ -146,6 +192,11 @@ async function run(action,fields={},quiet=false){
         if(action==='deliver'||action==='release')filter='open';
         if(!quiet || first || JSON.stringify([user.orders,user.history])!==snapshot)
             render(!quiet||first);
+        if(first){
+            $('locate').hidden=false;
+            map.setView(center,14,{animate:false});
+            locate();
+        }
         if(fields.id)notice('Pedido #'+fields.id+' · '+actionText[action]);
     }catch(e){
         if(action==='logout')reset();

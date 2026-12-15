@@ -6,7 +6,7 @@ const profiles = {
 const initial={orders:['Dos pizzas grandes','Caja de medialunas','Carpeta firmada'].map((description,i)=>({
     id:i+1,description,company:i===2?'Mensajería Norte':'Distrito Sur',driver:'',driverName:'',
     status:'AVAILABLE',instructions:'Entregar en recepción',phone:'',
-    pickup:{lat:-34.6037,lng:-58.3816},destination:{lat:-34.593-i*.008,lng:-58.395+i*.01}
+    pickup:{lat:-32.8895,lng:-68.8458},destination:{lat:-32.884-i*.005,lng:-68.852+i*.006}
 })),history:[]};
 export function simulate(data,token){
     const {action,id,reason}=data;
